@@ -1,6 +1,6 @@
 # capture.ps1 - snapshot THIS PC's IMPERSONAL config into the repo (config\).
 # Never captures identity or secrets (public repo). Use -diff to preview.
-param([switch]$diff)
+param([switch]$diff, [switch]$force)
 . "$PSScriptRoot\common.ps1"
 
 # Replace this machine's home path with VS Code's portable ${userHome} token.
@@ -35,13 +35,29 @@ try {
 } catch { }
 $items += @{ Rel = 'node\npm-globals.txt'; Content = (($names -join "`n") + "`n") }
 
+# Normalize to LF so comparisons and writes never churn over line endings.
+foreach ($it in $items) { $it.Content = ($it.Content -replace "`r`n", "`n") }
+
+# --- smart scan for secrets / personal data before anything is written ---
+$findings = @()
+foreach ($it in $items) { $findings += Find-Secrets -Name $it.Rel -Text $it.Content }
+if ($findings.Count) {
+    Write-Head "Possible personal data / secrets detected"
+    $findings | ForEach-Object { Write-Warn ("{0}:{1}  [{2}]  {3}" -f $_.File, $_.Line, $_.Type, $_.Text) }
+    if (-not $diff -and -not $force) {
+        Write-Host ""
+        Write-Warn "Refusing to write (public repo). Review the above, then re-run:  capture -force"
+        return
+    }
+}
+
 # --- write or diff ---
 if ($diff) { Write-Head "Capture preview (-diff): no files written" }
 else       { Write-Head "Capturing config into repo" }
 foreach ($it in $items) {
     $full = Join-Path $ConfigDir $it.Rel
     if ($diff) {
-        $old = if (Test-Path $full) { Get-Content $full -Raw } else { '' }
+        $old = if (Test-Path $full) { ([IO.File]::ReadAllText($full) -replace "`r`n", "`n") } else { '' }
         if ($old -eq $it.Content) { Write-Info "unchanged: $($it.Rel)"; continue }
         Write-Head "DIFF: $($it.Rel)"
         Compare-Object ($old -split "`r?`n") ($it.Content -split "`r?`n") -CaseSensitive |
@@ -52,7 +68,8 @@ foreach ($it in $items) {
     } else {
         $dir = Split-Path $full -Parent
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-        Set-Content -Path $full -Value $it.Content -NoNewline -Encoding UTF8
+        # UTF-8 without BOM (a BOM would corrupt e.g. the first git config key on apply).
+        [IO.File]::WriteAllText($full, $it.Content, (New-Object System.Text.UTF8Encoding($false)))
         Write-Ok "wrote $($it.Rel)"
     }
 }

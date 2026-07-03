@@ -57,26 +57,44 @@ Type `cmds` any time to print this list (it's generated from the files themselve
 | `cat` | Print file contents, like Unix cat |
 | `clear` | Clear the terminal screen |
 | `cmds` | List every workspace command with its description |
-| `coding` | Jump to the `D:\Coding` directory |
+| `coding` | Jump to your coding directory (configurable, see below) |
 | `config` | Open the workspace commands folder in VS Code |
 | `cp` | Copy files, like Unix cp |
 | `cpyf` | Create a new Python file from a template |
 | `dcode` | Open the current directory in VS Code |
-| `grep` | Search text with GNU grep (from Git); falls back to findstr |
+| `diff` | Compare two files line by line (GNU diff) |
+| `grep` | Search text with GNU grep; falls back to findstr |
 | `head` | Show the first lines of a file |
+| `less` | Page through a file or piped output |
+| `ll` | Detailed listing with sizes/dates and hidden files |
 | `ls` | List files in bare format, like Unix ls |
+| `mkcd` | Make a directory and cd into it |
 | `msql` | Start/stop the local MySQL80 service |
 | `mv` | Move or rename files, like Unix mv |
+| `nano` | Simple terminal text editor |
+| `open` | Open a file/folder in its default app (`open` = current folder) |
 | `pwd` | Print the current working directory |
 | `rm` | Delete files, like Unix rm |
+| `sed` | Stream editor for find/replace and transforms |
+| `awk` | Field-based text processing |
 | `starwars` | Watch ASCII Star Wars over telnet |
 | `tail` | Show the last lines of a file |
 | `touch` | Create a file or update its timestamp |
+| `up` | Go up one or more directory levels (`up 3`) |
+| `vim` | Vim terminal text editor |
+| `wc` | Count lines, words and bytes |
 | `which` | Locate a command on PATH, like Unix which |
 
-`grep`, `head`, and `tail` reuse the real GNU tools bundled with **Git** (`...\Git\usr\bin`),
-so you get proper Unix behavior. They're found automatically as long as Git is installed
-(`init -f` ensures it).
+The Unix text tools (`grep`, `head`, `tail`, `less`, `sed`, `awk`, `wc`, `diff`, `nano`, `vim`)
+reuse the real GNU binaries bundled with **Git** (`...\Git\usr\bin`), so you get proper Unix
+behavior. They resolve Git automatically; `init -f` ensures Git is installed.
+
+### Configuring `coding`
+`coding` jumps to `D:\Coding` by default. Point it anywhere with an environment variable:
+
+```cmd
+setx CODING_DIR "E:\dev"    &:: then open a new terminal
+```
 
 ## Manual setup
 
@@ -106,7 +124,16 @@ capture          &:: write the new snapshot into config\
 
 `capture` only records **impersonal** settings: VS Code settings/keybindings/extension
 list, Git's non-identity settings (no `user.*`, no `credential.*`), and the global npm
-package list. Always review `config\` before committing.
+package list.
+
+It also **scans everything for secrets and personal data** before writing — tokens
+(GitHub/AWS/Slack/`sk-`/private keys), `password`/`secret`/`token` assignments, email
+addresses, and your own git name/email/username. If anything matches, `capture` prints the
+hits and refuses to write. Review them, and if it's a false positive, override with:
+
+```cmd
+capture -force
+```
 
 ## Repo layout
 

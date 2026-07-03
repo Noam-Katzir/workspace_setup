@@ -1,4 +1,4 @@
-﻿amiralizadeh9480.cpp-helper
+amiralizadeh9480.cpp-helper
 azemoh.theme-onedark
 boundarystudio.cpp-extentions-pack
 coddx.coddx-alpha
