@@ -1,0 +1,14 @@
+# Deterministic line endings so the tool works regardless of a machine's git config.
+* text=auto
+
+# Windows scripts must be CRLF (batch files misbehave with bare LF).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Everything else stays LF, including captured config (matches capture.ps1 output).
+*.py            text eol=lf
+*.md            text eol=lf
+config/**       text eol=lf
+.gitattributes  text eol=lf
+.gitignore      text eol=lf

@@ -48,6 +48,43 @@ function Invoke-LightInit {
     Write-Ok "Trusted (unblocked) command files"
 }
 
+# --- Smart scan: flag likely secrets / personal data before it's committed --
+# Returns a list of findings (file, line, type, text). Used by capture.ps1 to
+# refuse writing anything that looks like a token, credential, or your identity.
+function Find-Secrets {
+    param([string]$Name, [string]$Text)
+    if ([string]::IsNullOrEmpty($Text)) { return @() }
+
+    $patterns = @(
+        @{ Label = 'email address';            Rx = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' },
+        @{ Label = 'GitHub token';             Rx = 'gh[pousr]_[A-Za-z0-9]{20,}' },
+        @{ Label = 'GitHub fine-grained PAT';  Rx = 'github_pat_[A-Za-z0-9_]{20,}' },
+        @{ Label = 'Slack token';              Rx = 'xox[baprs]-[A-Za-z0-9-]{10,}' },
+        @{ Label = 'AWS access key';           Rx = 'AKIA[0-9A-Z]{16}' },
+        @{ Label = 'sk-style API key';         Rx = 'sk-[A-Za-z0-9]{20,}' },
+        @{ Label = 'private key block';        Rx = '-----BEGIN [A-Z ]*PRIVATE KEY-----' },
+        @{ Label = 'secret assignment';        Rx = '(?i)\b(pass(word)?|secret|api[_-]?key|client[_-]?secret|token|bearer)\b["'']?\s*[:=]\s*["'']?[^\s"'']{4,}' }
+    )
+
+    # Also flag THIS machine's identity leaking into any file.
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $n = (git config --global user.name  2>$null); if ($n) { $patterns += @{ Label = 'your git name';  Rx = [regex]::Escape($n) } }
+        $e = (git config --global user.email 2>$null); if ($e) { $patterns += @{ Label = 'your git email'; Rx = [regex]::Escape($e) } }
+    }
+    if ($env:USERNAME) { $patterns += @{ Label = 'your username'; Rx = '\b' + [regex]::Escape($env:USERNAME) + '\b' } }
+
+    $findings = @()
+    $lines = $Text -split "`r?`n"
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        foreach ($p in $patterns) {
+            if ($lines[$i] -match $p.Rx) {
+                $findings += [pscustomobject]@{ File = $Name; Line = $i + 1; Type = $p.Label; Text = $lines[$i].Trim() }
+            }
+        }
+    }
+    return $findings
+}
+
 # --- Manual, personal-only setup (never stored in this public repo) --------
 function Show-ManualSetup {
     Write-Head "Manual setup (personal - not stored in this public repo)"
