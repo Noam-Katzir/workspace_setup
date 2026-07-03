@@ -1,0 +1,14 @@
+# Personal setup - DO NOT COMMIT real values (this repo is public).
+# `init` prints these reminders at the end. Copy the lines you need into a
+# terminal and fill in your own details. Nothing here is applied automatically.
+
+# --- Git identity -----------------------------------------------------------
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+
+# --- Service tokens / credentials (examples) --------------------------------
+# Set as environment variables so they never land in a file:
+#   setx GITHUB_TOKEN "ghp_xxxxxxxxxxxxxxxx"
+#   setx NPM_TOKEN    "npm_xxxxxxxxxxxxxxxx"
+# Or log in interactively with each tool's own CLI, e.g.:
+#   gh auth login

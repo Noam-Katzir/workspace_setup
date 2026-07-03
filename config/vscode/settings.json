@@ -1,0 +1,30 @@
+﻿{
+    "workbench.colorTheme": "One Dark Pro Mix",
+    "cmake.configureOnOpen": true,
+    "editor.fontSize": 18,
+    "window.zoomLevel": 1,
+    "[python]": {
+        "editor.formatOnType": true
+    },
+    "jupyter.interactiveWindow.creationMode": "perFile",
+    "code-runner.runInTerminal": true,
+    "workbench.editor.empty.hint": "hidden",
+    "python.autoComplete.extraPaths": [
+    ],
+    "python.terminal.launchArgs": [
+        
+    ],
+    "python.analysis.extraPaths": [],
+    "editor.cursorBlinking": "phase",
+    "editor.cursorSmoothCaretAnimation": "on",
+    "editor.cursorWidth": 3,
+    "terminal.integrated.env.windows": {},
+    "oneDarkPro.bold": true,
+    "python.createEnvironment.trigger": "off",
+    "editor.mouseWheelZoom": true,
+    "gitlens.ai.model": "gitkraken",
+    "gitlens.ai.gitkraken.model": "gemini:gemini-2.5-flash",
+    "git.confirmSync": false,
+    "git.autofetch": true,
+    "git.enableSmartCommit": true
+}
