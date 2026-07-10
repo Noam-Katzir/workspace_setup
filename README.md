@@ -63,6 +63,7 @@ Type `cmds` any time to print this list (it's generated from the files themselve
 | `cpyf` | Create a new Python file from a template |
 | `dcode` | Open the current directory in VS Code |
 | `diff` | Compare two files line by line (GNU diff) |
+| `gfind` | Find files by name/size/time (GNU find) |
 | `grep` | Search text with GNU grep; falls back to findstr |
 | `head` | Show the first lines of a file |
 | `less` | Page through a file or piped output |
@@ -85,9 +86,12 @@ Type `cmds` any time to print this list (it's generated from the files themselve
 | `wc` | Count lines, words and bytes |
 | `which` | Locate a command on PATH, like Unix which |
 
-The Unix text tools (`grep`, `head`, `tail`, `less`, `sed`, `awk`, `wc`, `diff`, `nano`, `vim`)
-reuse the real GNU binaries bundled with **Git** (`...\Git\usr\bin`), so you get proper Unix
-behavior. They resolve Git automatically; `init -f` ensures Git is installed.
+The Unix tools (`cat`, `grep`, `head`, `tail`, `less`, `sed`, `awk`, `wc`, `diff`, `gfind`,
+`nano`, `vim`) reuse the real GNU binaries bundled with **Git** (`...\Git\usr\bin`), so you get
+proper Unix behavior. They resolve Git automatically; `init -f` ensures Git is installed.
+
+> GNU find is named **`gfind`** on purpose — Windows already has its own `find.exe` (a
+> different tool) that would otherwise win on PATH. Use `gfind . -name "*.py"`.
 
 ### Configuring `coding`
 `coding` jumps to `D:\Coding` by default. Point it anywhere with an environment variable:
